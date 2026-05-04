@@ -38,7 +38,12 @@ namespace ParlourPro.ViewModels
         [ObservableProperty]
         bool isGstEnabled = false;
 
-        
+        [ObservableProperty]
+        bool isCashSelected = true; // Default Cash set rahega
+
+        [ObservableProperty]
+        bool isOnlineSelected;
+
 
         public ObservableCollection<ServiceItem> CurrentBillItems { get; } = new();
         //public List<string> AvailableServices { get; } = new() { "Makeup", "Facial", "Bleach", "Hair Cut" };
@@ -245,6 +250,7 @@ namespace ParlourPro.ViewModels
                     SelectedServices = CurrentBillItems.ToList(),
                     EntryDate = DateTime.Now,
                     IsSynced = false,
+                    PaymentMode = GetSelectedPaymentMode(),
                     // CRITICAL: Convert the list to JSON string before saving
                     ServicesJson = JsonConvert.SerializeObject(CurrentBillItems.ToList())
                 };
@@ -319,6 +325,11 @@ namespace ParlourPro.ViewModels
                 receiptLayout.IsVisible = false;
                 ResetForm();
             }
+        }
+
+        private string GetSelectedPaymentMode()
+        {
+            return IsCashSelected ? "Cash" : "Online";
         }
 
         private string GenerateUniqueBillNo()

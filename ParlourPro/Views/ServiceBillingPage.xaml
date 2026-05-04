@@ -245,6 +245,35 @@
                     </CollectionView.ItemTemplate>
                 </CollectionView>-->
 
+                <!-- Payment Mode Selection (Added for Cash/Online split) -->
+                <Frame Style="{StaticResource FormCard}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Payment Mode" 
+               FontAttributes="Bold" 
+               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryText_Dark}}"/>
+
+                        <HorizontalStackLayout Spacing="30" HorizontalOptions="Center">
+                            <!-- Cash Option -->
+                            <HorizontalStackLayout Spacing="5">
+                                <RadioButton Content="Cash" 
+                             IsChecked="{Binding IsCashSelected}"
+                             GroupName="PaymentGroup"
+                             TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+                                <Label Text="💵" FontSize="18" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+
+                            <!-- Online Option -->
+                            <HorizontalStackLayout Spacing="5">
+                                <RadioButton Content="Online / UPI" 
+                             IsChecked="{Binding IsOnlineSelected}"
+                             GroupName="PaymentGroup"
+                             TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+                                <Label Text="📱" FontSize="18" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Frame>
+                
                 <Frame Style="{StaticResource FormCard}" Margin="0,10">
                     <VerticalStackLayout Spacing="15">
                         <Label Text="Taxes &amp; Offers" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryText_Dark}}"/>

@@ -45,5 +45,7 @@ namespace ParlourPro.Models
 
         // Added to handle bill status: Active, Cancelled
         public string Status { get; set; } = "Active";
+
+        public string PaymentMode { get; set; } // For Cash or Online separation
     }
 }

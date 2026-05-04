@@ -2,12 +2,9 @@
 using CommunityToolkit.Mvvm.Input;
 using ParlourPro.Services;
 using ParlourPro.Views;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using ParlourPro.Models;
 using System.Runtime.Versioning;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace ParlourPro.ViewModels
 {
@@ -18,6 +15,14 @@ namespace ParlourPro.ViewModels
         [ObservableProperty] string businessName = "Service & Academy Pro";
         [ObservableProperty] string todayEarning = "₹0.00";
         [ObservableProperty] string monthlyEarning = "₹0.00";
+
+        // In properties ko class ke top par add karein
+        [ObservableProperty]
+        string todayCash;
+
+        [ObservableProperty]
+        string todayOnline;
+
 
         public DashboardViewModel(DatabaseService databaseService)
         {
@@ -67,25 +72,51 @@ namespace ParlourPro.ViewModels
             ////var monthly = await _databaseService.GetCollectionAsync(firstDayOfMonth, DateTime.Now);
 
             var allBills = await _databaseService.GetBillHistoryAsync();
+            CalculateDashboardStats(allBills);
+            //// Filter: Sirf Active bills aur isi mahine ke
+            //var currentMonth = DateTime.Now.Month;
+            //var currentYear = DateTime.Now.Year;
 
-            // Filter: Sirf Active bills aur isi mahine ke
-            var currentMonth = DateTime.Now.Month;
-            var currentYear = DateTime.Now.Year;
+            //var monthly = allBills
+            //    .Where(x => x.Status == "Active" &&
+            //                x.EntryDate.Month == currentMonth &&
+            //                x.EntryDate.Year == currentYear)
+            //    .Sum(x => x.GrandTotal);
 
-            var monthly = allBills
-                .Where(x => x.Status == "Active" &&
-                            x.EntryDate.Month == currentMonth &&
-                            x.EntryDate.Year == currentYear)
-                .Sum(x => x.GrandTotal);
+            //var today = allBills
+            //    .Where(x => x.Status == "Active" &&
+            //                x.EntryDate.Date == DateTime.Today)
+            //    .Sum(x => x.GrandTotal);
 
-            var today = allBills
-                .Where(x => x.Status == "Active" &&
-                            x.EntryDate.Date == DateTime.Today)
-                .Sum(x => x.GrandTotal);
-
-            TodayEarning = $"₹{today:F2}";
-            MonthlyEarning = $"₹{monthly:F2}";
+            //TodayEarning = $"₹{today:F2}";
+            //MonthlyEarning = $"₹{monthly:F2}";
         }
-                
+
+        public void CalculateDashboardStats(IEnumerable<ServiceEntry> allBills)
+        {
+            if (allBills == null) return;
+
+            var today = DateTime.Today;
+            var thisMonth = new DateTime(today.Year, today.Month, 1);
+
+            // 1. Filter Today's Active Bills
+            var todayBills = allBills.Where(b => b.EntryDate.Date == today && b.Status != "Cancelled").ToList();
+
+            // 2. Calculate Today's Split (Image 9 style)
+            var cashTotal = todayBills.Where(b => b.PaymentMode == "Cash").Sum(b => b.GrandTotal);
+            var onlineTotal = todayBills.Where(b => b.PaymentMode == "Online").Sum(b => b.GrandTotal);
+
+            TodayCash = $"₹{cashTotal:N0}";
+            TodayOnline = $"₹{onlineTotal:N0}";
+            TodayEarning = (cashTotal + onlineTotal).ToString("N0");
+
+            // 3. Calculate Monthly Collection
+            double monthlyTotal = allBills
+                .Where(b => b.EntryDate >= thisMonth && b.Status != "Cancelled")
+                .Sum(b => b.GrandTotal);
+
+            MonthlyEarning = monthlyTotal.ToString("N0");
+        }
+
     }
 }
