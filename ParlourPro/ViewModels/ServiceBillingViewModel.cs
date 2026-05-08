@@ -30,6 +30,12 @@ namespace ParlourPro.ViewModels
         bool isBusy; // This generates 'IsBusy' property
 
         [ObservableProperty]
+        string displayBusinessName = "My Business";
+
+        [ObservableProperty]
+        string businessAddress = "Update address in settings";
+
+        [ObservableProperty]
         double discount = 0;
 
         [ObservableProperty]
@@ -71,8 +77,15 @@ namespace ParlourPro.ViewModels
             _parlourService = parlourService;
             _databaseService = databaseService;
 
+            // In ServiceBillingViewModel Constructor
+            App.RefreshBusinessDetailsAction += () =>
+            {
+                _ = LoadBusinessProfile(); // Refreshes Name and Address for Receipt
+            };
+
             // Load services from cloud when ViewModel initializes
             _ = LoadServicesFromCloud();
+            _ = LoadBusinessProfile();
         }
 
         [RelayCommand]
@@ -118,6 +131,18 @@ namespace ParlourPro.ViewModels
                 CurrentBillItems.Insert(index, item);
 
                 RefreshTotal();
+            }
+        }
+
+        // Method to load business info from DB
+        public async Task LoadBusinessProfile()
+        {
+            // Fetch profile from database
+            var profile = await _databaseService.GetBusinessProfileAsync();
+            if (profile != null)
+            {
+                DisplayBusinessName = profile.BusinessName;
+                BusinessAddress = profile.Address;
             }
         }
 

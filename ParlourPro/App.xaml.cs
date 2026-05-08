@@ -5,10 +5,12 @@ namespace ParlourPro
     public partial class App : Application
     {
         private readonly DatabaseService _dbService;
+        public static Action RefreshBusinessDetailsAction { get; set; }
+
         public App(DatabaseService dbService)
         {
             InitializeComponent();
-            _dbService = dbService;
+            _dbService = dbService;            
 
             MainPage = new AppShell();
             // Connectivity change listener

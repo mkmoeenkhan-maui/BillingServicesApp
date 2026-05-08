@@ -15,6 +15,8 @@ namespace ParlourPro.ViewModels
         [ObservableProperty] string businessName = "Service & Academy Pro";
         [ObservableProperty] string todayEarning = "₹0.00";
         [ObservableProperty] string monthlyEarning = "₹0.00";
+        [ObservableProperty]
+        string displayBusinessName = "My Business"; // Default name
 
         // In properties ko class ke top par add karein
         [ObservableProperty]
@@ -27,8 +29,31 @@ namespace ParlourPro.ViewModels
         public DashboardViewModel(DatabaseService databaseService)
         {
             _databaseService = databaseService;
+
+            // Registering the global action for business profile updates
+            App.RefreshBusinessDetailsAction = () =>
+            {
+                MainThread.BeginInvokeOnMainThread(async () =>
+                {
+                    await LoadBusinessHeader();
+                });
+            };
+
             _ = LoadEarnings();
+            _ = LoadBusinessHeader();
         }
+
+        //public async Task LoadBusinessHeader()
+        //{
+        //    var profile = await _databaseService.GetBusinessProfileAsync();
+        //    if (profile != null)
+        //    {
+        //        DisplayBusinessName = profile.BusinessName;
+        //        // BusinessAddress property if needed on dashboard
+        //    }
+        //}
+
+
         // Navigation Commands
         [RelayCommand]
         [SupportedOSPlatform("windows10.0.17763.0")]
@@ -52,6 +77,14 @@ namespace ParlourPro.ViewModels
         {
             // Ye aapke existing ServiceMasterPage par le jayega
             await Shell.Current.GoToAsync(nameof(ServiceMasterPage));
+        }
+
+        [RelayCommand]
+        [SupportedOSPlatform("windows10.0.17763.0")]
+        async Task GoToSettings()
+        {
+            // Ye aapke existing ServiceMasterPage par le jayega
+            await Shell.Current.GoToAsync(nameof(SettingsPage));
         }
 
         [RelayCommand]
@@ -90,6 +123,17 @@ namespace ParlourPro.ViewModels
 
             //TodayEarning = $"₹{today:F2}";
             //MonthlyEarning = $"₹{monthly:F2}";
+        }
+
+        // Call this method in your Dashboard's OnAppearing or Constructor
+        public async Task LoadBusinessHeader()
+        {
+            // Fetching business details from DB
+            var profile = await _databaseService.GetBusinessProfileAsync();
+            if (profile != null && !string.IsNullOrEmpty(profile.BusinessName))
+            {
+                DisplayBusinessName = profile.BusinessName;
+            }
         }
 
         public void CalculateDashboardStats(IEnumerable<ServiceEntry> allBills)

@@ -38,6 +38,8 @@ namespace ParlourPro
             builder.Services.AddTransient<BillDetailsViewModel>();
             builder.Services.AddTransient<HistoryPage>();
             builder.Services.AddTransient<HistoryViewModel>();
+            builder.Services.AddTransient<SettingsPage>();
+            builder.Services.AddTransient<SettingsViewModel>();
 
 #if DEBUG
             builder.Logging.AddDebug();

@@ -23,10 +23,24 @@ namespace ParlourPro.ViewModels
         [ObservableProperty]
         ServiceEntry bill;
 
+        [ObservableProperty]
+        string displayBusinessName = "My Business";
+
+        [ObservableProperty]
+        string businessAddress = "Update address in settings";
+
         public BillDetailsViewModel(DatabaseService databaseService)
         {
             _databaseService = databaseService;
-            // Constructor is kept simple as QueryProperty handles data injection            
+
+            // In ServiceBillingViewModel Constructor
+            App.RefreshBusinessDetailsAction += () =>
+            {
+                _ = LoadBusinessProfile(); // Refreshes Name and Address for Receipt
+            };
+
+            // Constructor is kept simple as QueryProperty handles data injection
+            _ = LoadBusinessProfile();
         }
 
         [RelayCommand]
@@ -77,6 +91,18 @@ namespace ParlourPro.ViewModels
                     System.Diagnostics.Debug.WriteLine($"JSON Error: {ex.Message}");
                 }
             }
-        }        
+        }
+
+        // Method to load business info from DB
+        public async Task LoadBusinessProfile()
+        {
+            // Fetch profile from database
+            var profile = await _databaseService.GetBusinessProfileAsync();
+            if (profile != null)
+            {
+                DisplayBusinessName = profile.BusinessName;
+                BusinessAddress = profile.Address;
+            }
+        }
     }
 }

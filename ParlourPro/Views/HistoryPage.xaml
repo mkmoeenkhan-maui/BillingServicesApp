@@ -9,7 +9,7 @@
              BackgroundColor="{AppThemeBinding Light={StaticResource PageBG}, Dark={StaticResource PageBG_Dark}}">
 
     <!-- Main Page Structure -->
-    <Grid RowDefinitions="Auto, Auto, Auto, *">
+    <Grid RowDefinitions="Auto, Auto, Auto, Auto, *">
 
         <!-- Header Section -->
         <HorizontalStackLayout Grid.Row="0" Spacing="15" Padding="15" BackgroundColor="{StaticResource Primary}">
@@ -18,13 +18,24 @@
             </Frame>
             <VerticalStackLayout VerticalOptions="Center">
                 <Label Text="Biz Bill" FontSize="20" FontAttributes="Bold" TextColor="White"/>
-                <Label Text="Quick &amp; Smart Billing | Services &amp; Academy Manager" FontSize="12" TextColor="White" Opacity="0.8"/>
+                <Label Text="Quick &amp; Smart Billing Manager" FontSize="12" TextColor="White" Opacity="0.8"/>
             </VerticalStackLayout>
         </HorizontalStackLayout>
 
+        <Frame Grid.Row="1" Margin="20,10" Padding="12,5" CornerRadius="8" HasShadow="False" BackgroundColor="#E3F2FD" BorderColor="#BBDEFB">
+            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <Label Text="Business:" VerticalOptions="Center" FontSize="14"/>
+                <Label Text="{Binding DisplayBusinessName}" 
+FontSize="14" 
+FontAttributes="Bold" 
+TextColor="#1976D2"
+VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+        </Frame>
+        
         <!-- Search Bar Section -->
         <SearchBar x:Name="searchBar" 
-                   Grid.Row="1" 
+                   Grid.Row="2" 
                    Margin="15,10,15,0"
                    Placeholder="Search Name or Bill ID..." 
                    Text="{Binding CurrentSearchText}"
@@ -32,7 +43,7 @@
                    SearchCommandParameter="{Binding Source={x:Reference searchBar}, Path=Text}" />
 
         <!-- Horizontal Filter Chips -->
-        <ScrollView Grid.Row="2" 
+        <ScrollView Grid.Row="3" 
                     Orientation="Horizontal" 
                     HorizontalScrollBarVisibility="Never" 
                     Margin="15,10">
@@ -104,7 +115,7 @@
         </ScrollView>
 
         <!-- CollectionView (Scrolling Fixed here) -->
-        <CollectionView Grid.Row="3" 
+        <CollectionView Grid.Row="4" 
                         ItemsSource="{Binding BillHistory}" 
                         Margin="10,0"
                         VerticalScrollBarVisibility="Always">

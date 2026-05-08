@@ -13,6 +13,7 @@ namespace ParlourPro
             Routing.RegisterRoute(nameof(ServiceMasterPage), typeof(ServiceMasterPage));
             Routing.RegisterRoute(nameof(HistoryPage), typeof(HistoryPage));
             Routing.RegisterRoute(nameof(BillDetailsPage), typeof(BillDetailsPage));
+            Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));
         }
     }
 }

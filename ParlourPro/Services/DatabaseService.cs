@@ -27,9 +27,11 @@ namespace ParlourPro.Services
 
             _database = new SQLiteAsyncConnection(Constants.DatabasePath, Constants.Flags);
 
-            // Create ServiceItem table
+            // Create tables
             await _database.CreateTableAsync<ServiceItem>();
             await _database.CreateTableAsync<ServiceEntry>(); // For Bills/Transactions
+            await _database.CreateTableAsync<BusinessProfile>();
+            await _database.CreateTableAsync<ServiceMaster>();
 
             // Future: Add Student or Academy tables here
             // await _database.CreateTableAsync<Student>();
@@ -285,6 +287,28 @@ namespace ParlourPro.Services
             bill.Status = newStatus;
             // We update the record instead of deleting it
             return await _database.UpdateAsync(bill);
+        }
+
+        public async Task<BusinessProfile> GetBusinessProfileAsync()
+        {
+            await Init();
+            // Fetch the first record (since there is only one business profile)
+            return await _database.Table<BusinessProfile>().FirstOrDefaultAsync();
+        }
+
+        public async Task SaveBusinessProfileAsync(BusinessProfile profile)
+        {
+            await Init();
+            var existing = await GetBusinessProfileAsync();
+            if (existing != null)
+            {
+                profile.Id = existing.Id;
+                await _database.UpdateAsync(profile); // Update existing
+            }
+            else
+            {
+                await _database.InsertAsync(profile); // Insert new
+            }
         }
     }
 }

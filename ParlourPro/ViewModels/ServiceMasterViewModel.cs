@@ -14,6 +14,11 @@ namespace ParlourPro.ViewModels
         [ObservableProperty] string newServiceName;
         [ObservableProperty] string newServiceRate;
         [ObservableProperty] bool isBusy;
+        [ObservableProperty]
+        string displayBusinessName = "My Business";
+
+        [ObservableProperty]
+        string businessAddress = "Update address in settings";
 
         public ObservableCollection<ServiceItem> MasterServices { get; } = new();
 
@@ -21,6 +26,19 @@ namespace ParlourPro.ViewModels
         {
             _databaseService = databaseService;
             LoadServicesCommand.Execute(null); // Data Load on Page Init
+            _ = LoadBusinessProfile();
+        }
+
+        // Method to load business info from DB
+        public async Task LoadBusinessProfile()
+        {
+            // Fetch profile from database
+            var profile = await _databaseService.GetBusinessProfileAsync();
+            if (profile != null)
+            {
+                DisplayBusinessName = profile.BusinessName;
+                BusinessAddress = profile.Address;
+            }
         }
 
         [RelayCommand]

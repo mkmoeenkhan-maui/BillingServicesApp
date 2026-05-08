@@ -9,7 +9,7 @@
              Title="Billing"
              BackgroundColor="{AppThemeBinding Light={StaticResource PageBG}, Dark={StaticResource PageBG_Dark}}">
 
-    <Grid RowDefinitions="Auto, *" Padding="0">
+    <Grid RowDefinitions="Auto, Auto, *" Padding="0">
 
         <HorizontalStackLayout Grid.Row="0" Spacing="15" Padding="15" BackgroundColor="{StaticResource Primary}">
             <Frame HeightRequest="40" WidthRequest="40" CornerRadius="20" Padding="0" BorderColor="LightGray" VerticalOptions="Start">
@@ -19,7 +19,7 @@
                 <Label Text="Biz Bill" FontSize="20" FontAttributes="Bold" TextColor="White"/>
                 <Label Text="Quick &amp; Smart Billing | Services &amp; Academy Manager" FontSize="12" TextColor="White" Opacity="0.8"/>
             </VerticalStackLayout>
-        </HorizontalStackLayout>
+        </HorizontalStackLayout>        
 
         <!--<Border x:Name="ReceiptView" IsVisible="False"
                     WidthRequest="350" 
@@ -69,12 +69,25 @@
         HorizontalOptions="Center">
 
             <VerticalStackLayout Spacing="8">
-                <!-- Header Section -->
                 <Label Text="Biz Bill" HorizontalOptions="Center" FontAttributes="Bold" FontSize="20" TextColor="Black"/>
-                <Label Text="Quick &amp; Smart Billing | Services &amp; Academy Manager" HorizontalOptions="Center" FontSize="10" TextColor="Black"/>
+                <Label Text="Quick &amp; Smart Billing Solution" HorizontalOptions="Center" FontSize="10" TextColor="Gray"/>
+
                 <BoxView HeightRequest="1" Color="Black" Margin="0,5"/>
 
-                <!-- Customer Info -->
+                <Label Text="{Binding DisplayBusinessName}" 
+               HorizontalOptions="Center" 
+               FontAttributes="Bold" 
+               FontSize="16" 
+               TextColor="Black"/>
+
+                <Label Text="{Binding BusinessAddress}" 
+               HorizontalOptions="Center" 
+               FontSize="10" 
+               TextColor="Black" 
+               HorizontalTextAlignment="Center"/>
+
+                <BoxView HeightRequest="1" Color="Black" Margin="0,5" StyleId="DashedLine"/>
+
                 <Label Text="{Binding CurrentBillNumber, StringFormat='Bill No: {0}'}" HorizontalOptions="Center" TextColor="Black" FontSize="12"/>
                 <Label Text="{Binding CustomerName, StringFormat='Customer: {0}'}" TextColor="Black" FontSize="12"/>
                 <Label Text="{Binding Mobile, StringFormat='Mobile: {0}'}" TextColor="Black" FontSize="12"/>
@@ -82,10 +95,9 @@
 
                 <BoxView HeightRequest="1" Color="Black" Margin="0,5"/>
 
-                <!-- Bill Items List -->
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrentBillItems}">
                     <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="models:ServiceItem">
+                        <DataTemplate>
                             <Grid ColumnDefinitions="*, Auto" Margin="0,2">
                                 <Label Text="{Binding Name}" TextColor="Black" FontSize="12"/>
                                 <Label Grid.Column="1" Text="{Binding Price, StringFormat='₹{0}'}" TextColor="Black" FontSize="12"/>
@@ -96,32 +108,18 @@
 
                 <BoxView HeightRequest="1" Color="Black" Margin="0,5"/>
 
-                <!-- Total Amount -->
                 <Grid ColumnDefinitions="*, Auto">
                     <Label Text="Grand Total" FontAttributes="Bold" FontSize="16" TextColor="Black"/>
                     <Label Grid.Column="1" Text="{Binding FinalTotal, StringFormat='₹{0}'}" FontAttributes="Bold" FontSize="16" TextColor="Black"/>
                 </Grid>
 
-                <!-- New Payment Mode Section (English Comments Only) -->
                 <HorizontalStackLayout Spacing="5" HorizontalOptions="End" Margin="0,5,0,0">
-                    <Label Text="Payment Mode:" FontSize="11" TextColor="Black" VerticalOptions="Center"/>
-
-                    <!-- Conditional Label for Cash -->
-                    <Label Text="Cash 💵" 
-                   FontSize="11" 
-                   FontAttributes="Bold" 
-                   TextColor="Black" 
-                   IsVisible="{Binding IsCashSelected}"/>
-
-                    <!-- Conditional Label for Online -->
-                    <Label Text="Online/UPI 📱" 
-                   FontSize="11" 
-                   FontAttributes="Bold" 
-                   TextColor="Black" 
-                   IsVisible="{Binding IsOnlineSelected}"/>
+                    <Label Text="Paid via:" FontSize="11" TextColor="Black" VerticalOptions="Center"/>
+                    <Label Text="Cash 💵" FontSize="11" FontAttributes="Bold" TextColor="Black" IsVisible="{Binding IsCashSelected}"/>
+                    <Label Text="Online 📱" FontSize="11" FontAttributes="Bold" TextColor="Black" IsVisible="{Binding IsOnlineSelected}"/>
                 </HorizontalStackLayout>
 
-                <Label Text="--- Visit Again ---" HorizontalOptions="Center" Margin="0,15,0,0" FontSize="10" TextColor="Black"/>
+                <Label Text="--- Thank You &amp; Visit Again ---" HorizontalOptions="Center" Margin="0,15,0,0" FontSize="10" TextColor="Black"/>
             </VerticalStackLayout>
         </Border>
         <!--<Border x:Name="ReceiptView" 
@@ -143,8 +141,19 @@
                 <Label Text="{Binding FinalTotal, StringFormat='Total: ₹{0}'}" FontAttributes="Bold" FontSize="16" HorizontalOptions="End" TextColor="Black"/>
             </VerticalStackLayout>
         </Border>-->
+
+        <Frame Grid.Row="1" Margin="20,10" Padding="12,5" CornerRadius="8" HasShadow="False" BackgroundColor="#E3F2FD" BorderColor="#BBDEFB">
+            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <Label Text="Business:" VerticalOptions="Center" FontSize="14"/>
+                <Label Text="{Binding DisplayBusinessName}" 
+FontSize="14" 
+FontAttributes="Bold" 
+TextColor="#1976D2"
+VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+        </Frame>
         
-        <ScrollView Grid.Row="1" Padding="20">
+        <ScrollView Grid.Row="2" Padding="20">
             <VerticalStackLayout Spacing="20">
 
                 <Frame Style="{StaticResource FormCard}">

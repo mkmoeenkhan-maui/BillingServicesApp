@@ -28,6 +28,12 @@ namespace ParlourPro.ViewModels
         [ObservableProperty]
         string selectedFilter = "All";
 
+        [ObservableProperty]
+        string displayBusinessName = "My Business";
+
+        [ObservableProperty]
+        string businessAddress = "Update address in settings";
+
         // Add this at the top with other properties
         [ObservableProperty]
         string currentSearchText = string.Empty;
@@ -52,6 +58,19 @@ namespace ParlourPro.ViewModels
 
             // Initial data load
             _ = LoadInitialHistory();
+            _ = LoadBusinessProfile();
+        }
+
+        // Method to load business info from DB
+        public async Task LoadBusinessProfile()
+        {
+            // Fetch profile from database
+            var profile = await _databaseService.GetBusinessProfileAsync();
+            if (profile != null)
+            {
+                DisplayBusinessName = profile.BusinessName;
+                BusinessAddress = profile.Address;
+            }
         }
 
         async Task LoadInitialHistory() => await Search("");

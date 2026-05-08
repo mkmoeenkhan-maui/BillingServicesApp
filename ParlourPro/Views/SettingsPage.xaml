@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ParlourPro.Views.SettingsPage"
+             Title="SettingsPage">
+
+    <!-- Main Page Structure -->
+    <Grid RowDefinitions="Auto, Auto">
+    <!-- Header Section -->
+    <HorizontalStackLayout Grid.Row="0" Spacing="15" Padding="15" BackgroundColor="{StaticResource Primary}">
+        <Frame HeightRequest="40" WidthRequest="40" CornerRadius="20" Padding="0" BorderColor="LightGray" VerticalOptions="Center">
+            <Image Source="bizzbilllogo1.png" Aspect="AspectFill"/>
+        </Frame>
+        <VerticalStackLayout VerticalOptions="Center">
+            <Label Text="Biz Bill" FontSize="20" FontAttributes="Bold" TextColor="White"/>
+            <Label Text="Quick &amp; Smart Billing Manager" FontSize="12" TextColor="White" Opacity="0.8"/>
+        </VerticalStackLayout>
+    </HorizontalStackLayout>
+
+        <VerticalStackLayout Grid.Row="1" Padding="20" Spacing="15">
+        <Label Text="Business Profile" FontSize="20" FontAttributes="Bold" HorizontalOptions="Center"/>
+
+        <Frame HeightRequest="120" WidthRequest="120" CornerRadius="60" Padding="0" HorizontalOptions="Center" BorderColor="Gray">
+            <Grid>
+                <Image Source="{Binding LogoPath}" Aspect="AspectFill"/>
+                <Button Text="+" Command="{Binding UploadLogoCommand}" BackgroundColor="#80000000" TextColor="White" VerticalOptions="Fill" HorizontalOptions="Fill"/>
+            </Grid>
+        </Frame>
+
+        <Entry Placeholder="Business Name" Text="{Binding BusinessName}" Style="{StaticResource ModernEntry}"/>
+        <Entry Placeholder="Address" Text="{Binding Address}" Style="{StaticResource ModernEntry}"/>
+        <Entry Placeholder="Contact Number" Text="{Binding Phone}" Keyboard="Telephone" Style="{StaticResource ModernEntry}"/>
+
+        <Button Text="Save Settings" Command="{Binding SaveProfileCommand}" BackgroundColor="{StaticResource Primary}" TextColor="White" Margin="0,20"/>
+    </VerticalStackLayout>
+    </Grid>
+</ContentPage>
