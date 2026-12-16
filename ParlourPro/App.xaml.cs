@@ -19,15 +19,15 @@ namespace ParlourPro
 
         private async void OnConnectivityChanged(object sender, ConnectivityChangedEventArgs e)
         {
-            if (e.NetworkAccess == NetworkAccess.Internet)
-            {
-                // Pending items to Sync
-                var pendingItems = await _dbService.GetUnsyncedItemsAsync();
-                foreach (var item in pendingItems)
-                {
-                    await _dbService.SyncItemToDrive(item);
-                }
-            }
+            //if (e.NetworkAccess == NetworkAccess.Internet)
+            //{
+            //    // Pending items to Sync
+            //    var pendingItems = await _dbService.GetUnsyncedItemsAsync();
+            //    foreach (var item in pendingItems)
+            //    {
+            //        await _dbService.SyncItemToDrive(item);
+            //    }
+            //}
         }
     }
 }

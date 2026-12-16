@@ -1,7 +1,4 @@
-﻿using Google.Apis.Auth.OAuth2;
-using Google.Apis.Drive.v3;
-using Google.Apis.Services;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using ParlourPro.Models;
 using SQLite;
 using System;
@@ -15,10 +12,7 @@ namespace ParlourPro.Services
     public class DatabaseService
     {
         // SQLite connection instance
-        private SQLiteAsyncConnection _database;
-
-        // Google Drive API service instance
-        private DriveService _driveService;
+        private SQLiteAsyncConnection _database;       
 
         // Initializes the SQLite database and creates tables if they don't exist
         async Task Init()
@@ -45,43 +39,43 @@ namespace ParlourPro.Services
             // Save bill to local SQLite
             int result = await _database.InsertAsync(bill);
 
-            // Attempt background sync to Google Drive
-            if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet)
-            {
-                _ = Task.Run(async () => await SyncBillToDrive(bill));
-            }
+            //// Attempt background sync to Google Drive
+            //if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet)
+            //{
+            //    _ = Task.Run(async () => await SyncBillToDrive(bill));
+            //}
 
             return result;
         }
 
-        // Sync Logic for Bill (Modified for ServiceEntry)
-        private async Task SyncBillToDrive(ServiceEntry bill)
-        {
-            try
-            {
-                await SetupDriveService();
+        //// Sync Logic for Bill (Modified for ServiceEntry)
+        //private async Task SyncBillToDrive(ServiceEntry bill)
+        //{
+        //    try
+        //    {
+        //        await SetupDriveService();
 
-                var fileMetadata = new Google.Apis.Drive.v3.Data.File()
-                {
-                    Name = $"Bill_{bill.BillId}_{bill.EntryDate:yyyyMMdd}.txt",
-                    MimeType = "text/plain"
-                };
+        //        var fileMetadata = new Google.Apis.Drive.v3.Data.File()
+        //        {
+        //            Name = $"Bill_{bill.BillId}_{bill.EntryDate:yyyyMMdd}.txt",
+        //            MimeType = "text/plain"
+        //        };
 
-                string content = $"Bill ID: {bill.BillId}\nCustomer: {bill.CustomerName}\nTotal: ₹{bill.GrandTotal}";
-                byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
-                using var stream = new MemoryStream(byteArray);
+        //        string content = $"Bill ID: {bill.BillId}\nCustomer: {bill.CustomerName}\nTotal: ₹{bill.GrandTotal}";
+        //        byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
+        //        using var stream = new MemoryStream(byteArray);
 
-                var request = _driveService.Files.Create(fileMetadata, stream, "text/plain");
-                var status = await request.UploadAsync();
+        //        var request = _driveService.Files.Create(fileMetadata, stream, "text/plain");
+        //        var status = await request.UploadAsync();
 
-                if (status.Status == Google.Apis.Upload.UploadStatus.Completed)
-                {
-                    bill.IsSynced = true;
-                    await _database.UpdateAsync(bill);
-                }
-            }
-            catch (Exception ex) { Console.WriteLine(ex.Message); }
-        }
+        //        if (status.Status == Google.Apis.Upload.UploadStatus.Completed)
+        //        {
+        //            bill.IsSynced = true;
+        //            await _database.UpdateAsync(bill);
+        //        }
+        //    }
+        //    catch (Exception ex) { Console.WriteLine(ex.Message); }
+        //}
 
         // Fetches all service records from the local database
         public async Task<List<ServiceItem>> GetServicesAsync()
@@ -100,81 +94,81 @@ namespace ParlourPro.Services
             item.IsSynced = false;
             int result = await _database.InsertAsync(item);
 
-            // Step 2: Check for internet connectivity and trigger background sync
-            if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet)
-            {
-                // Fire and forget: Sync in the background without blocking the UI thread
-                _ = Task.Run(async () => await SyncItemToDrive(item));
-            }
+            //// Step 2: Check for internet connectivity and trigger background sync
+            //if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet)
+            //{
+            //    // Fire and forget: Sync in the background without blocking the UI thread
+            //    _ = Task.Run(async () => await SyncItemToDrive(item));
+            //}
 
             return result;
         }
 
-        // Uploads the service record details to Google Drive as a text file
-        public async Task SyncItemToDrive(ServiceItem item)
-        {
-            try
-            {
-                // Ensure Drive service is authenticated
-                await SetupDriveService();
+        //// Uploads the service record details to Google Drive as a text file
+        //public async Task SyncItemToDrive(ServiceItem item)
+        //{
+        //    try
+        //    {
+        //        // Ensure Drive service is authenticated
+        //        await SetupDriveService();
 
-                // Prepare file metadata for Google Drive
-                var fileMetadata = new Google.Apis.Drive.v3.Data.File()
-                {
-                    Name = $"BizBill_{item.Id}_{item.CreatedAt:yyyyMMdd_HHmm}.txt",
-                    MimeType = "text/plain"
-                };
+        //        // Prepare file metadata for Google Drive
+        //        var fileMetadata = new Google.Apis.Drive.v3.Data.File()
+        //        {
+        //            Name = $"BizBill_{item.Id}_{item.CreatedAt:yyyyMMdd_HHmm}.txt",
+        //            MimeType = "text/plain"
+        //        };
 
-                // Format the content for the backup file
-                string content = $"BizBill Backup\n" +
-                                 $"------------------\n" +
-                                 $"Service Name: {item.Name}\n" +
-                                 $"Price: {item.Price}\n" +
-                                 $"Date: {item.CreatedAt:f}";
+        //        // Format the content for the backup file
+        //        string content = $"BizBill Backup\n" +
+        //                         $"------------------\n" +
+        //                         $"Service Name: {item.Name}\n" +
+        //                         $"Price: {item.Price}\n" +
+        //                         $"Date: {item.CreatedAt:f}";
 
-                byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
-                using var stream = new MemoryStream(byteArray);
+        //        byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
+        //        using var stream = new MemoryStream(byteArray);
 
-                // Create the upload request
-                var request = _driveService.Files.Create(fileMetadata, stream, "text/plain");
-                var uploadStatus = await request.UploadAsync();
+        //        // Create the upload request
+        //        var request = _driveService.Files.Create(fileMetadata, stream, "text/plain");
+        //        var uploadStatus = await request.UploadAsync();
 
-                // If upload is successful, update the local record status
-                if (uploadStatus.Status == Google.Apis.Upload.UploadStatus.Completed)
-                {
-                    item.IsSynced = true;
-                    await _database.UpdateAsync(item);
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log error to console (You can replace this with a logger)
-                Console.WriteLine($"[Sync Error]: {ex.Message}");
-            }
-        }
+        //        // If upload is successful, update the local record status
+        //        if (uploadStatus.Status == Google.Apis.Upload.UploadStatus.Completed)
+        //        {
+        //            item.IsSynced = true;
+        //            await _database.UpdateAsync(item);
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Log error to console (You can replace this with a logger)
+        //        Console.WriteLine($"[Sync Error]: {ex.Message}");
+        //    }
+        //}
 
         // Handles OAuth2 authentication for Google Drive API
-        private async Task SetupDriveService()
-        {
-            if (_driveService != null) return;
+        //private async Task SetupDriveService()
+        //{
+        //    if (_driveService != null) return;
 
-            // Load client secrets from a JSON file (stored as MauiAsset)
-            using var stream = await FileSystem.OpenAppPackageFileAsync("client_secret.json");
+        //    // Load client secrets from a JSON file (stored as MauiAsset)
+        //    using var stream = await FileSystem.OpenAppPackageFileAsync("client_secret.json");
 
-            // Authorize user and get credentials
-            var credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
-                GoogleClientSecrets.FromStream(stream).Secrets,
-                new[] { DriveService.Scope.DriveFile },
-                "user",
-                CancellationToken.None);
+        //    // Authorize user and get credentials
+        //    var credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
+        //        GoogleClientSecrets.FromStream(stream).Secrets,
+        //        new[] { DriveService.Scope.DriveFile },
+        //        "user",
+        //        CancellationToken.None);
 
-            // Initialize the Drive Service with the credentials
-            _driveService = new DriveService(new BaseClientService.Initializer()
-            {
-                HttpClientInitializer = credential,
-                ApplicationName = "BizBill"
-            });
-        }
+        //    // Initialize the Drive Service with the credentials
+        //    _driveService = new DriveService(new BaseClientService.Initializer()
+        //    {
+        //        HttpClientInitializer = credential,
+        //        ApplicationName = "BizBill"
+        //    });
+        //}
 
         // NEW: Fetches all records that have not been synced to Google Drive yet
         public async Task<List<ServiceItem>> GetUnsyncedItemsAsync()
@@ -184,19 +178,19 @@ namespace ParlourPro.Services
             return await _database.Table<ServiceItem>().Where(x => !x.IsSynced).ToListAsync();
         }
 
-        // Manually trigger sync for all pending (unsynced) items
-        public async Task SyncPendingItems()
-        {
-            await Init();
+        //// Manually trigger sync for all pending (unsynced) items
+        //public async Task SyncPendingItems()
+        //{
+        //    await Init();
 
-            // Fetch all records where IsSynced is false
-            var pending = await _database.Table<ServiceItem>().Where(x => !x.IsSynced).ToListAsync();
+        //    // Fetch all records where IsSynced is false
+        //    var pending = await _database.Table<ServiceItem>().Where(x => !x.IsSynced).ToListAsync();
 
-            foreach (var item in pending)
-            {
-                await SyncItemToDrive(item);
-            }
-        }
+        //    foreach (var item in pending)
+        //    {
+        //        await SyncItemToDrive(item);
+        //    }
+        //}
 
         // Method to delete a master service item
         public async Task<int> DeleteServiceAsync(ServiceItem item)

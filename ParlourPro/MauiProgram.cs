@@ -26,7 +26,6 @@ namespace ParlourPro
             // Register ViewModel & Page
             builder.Services.AddTransient<ServiceBillingViewModel>();
             builder.Services.AddTransient<ServiceBillingPage>();
-            builder.Services.AddSingleton<FirebaseService>();
             builder.Services.AddTransient<ServiceMasterViewModel>();
             builder.Services.AddTransient<ServiceMasterPage>();
 
